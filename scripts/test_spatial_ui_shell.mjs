@@ -76,6 +76,19 @@ assert.ok(nutritionScript.includes("programPeriod: 'Период A'"), 'nutritio
 assert.ok(nutritionScript.includes("programPeriod: 'Период B'"), 'nutrition schedule period B label missing');
 assert.ok(nutritionScript.includes("programPeriod: 'Период C'"), 'nutrition schedule period C label missing');
 assert.ok(nutritionScript.includes("programPeriod: 'Период D'"), 'nutrition schedule period D label missing');
+
+const lightingStart = widget.indexOf('<script data-module-script="module-lighting">');
+const lightingEnd = widget.indexOf('</script>', lightingStart);
+const lightingScript = lightingStart >= 0 && lightingEnd > lightingStart
+  ? widget.slice(lightingStart, lightingEnd)
+  : '';
+assert.ok(lightingScript.includes('lightingProfile'), 'lighting calendar profile field missing');
+assert.ok(!lightingScript.includes('phaseName'), 'legacy lighting phenology field remains');
+for (const obsolete of ["'Вегетация'", "'Предцвет'", "'Цветение'", "'Финал'"]) {
+  assert.ok(!lightingScript.includes(obsolete), `legacy lighting phase remains: ${obsolete}`);
+}
+assert.ok(widget.includes('id="week-profile-badge"'), 'lighting profile badge missing');
+assert.ok(widget.includes('id="metric-profile"'), 'lighting profile metric missing');
 assert.ok(nutritionScript.includes("programKey: 'flush'"), 'final nutrient program key missing');
 assert.ok(!nutritionScript.includes('stageKey'), 'legacy phenotype-like schedule key remains');
 assert.ok(!nutritionScript.includes('data.stage'), 'legacy phenotype-like schedule property remains');
