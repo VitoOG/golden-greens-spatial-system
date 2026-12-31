@@ -12,6 +12,7 @@ const widgetsCloseButton = $('closeWidgetsButton');
 let activePanel = null;
 let activeInspectorTab = 'settings';
 let widgetsOpen = false;
+let lastPanelTrigger = null;
 
 function setInspectorTab(tab) {
   const selected = ['settings', 'dashboard', 'object'].includes(tab) ? tab : 'settings';
@@ -40,12 +41,14 @@ function syncPanels() {
   }
 
   const hasPanel = activePanel !== null;
+  const showScrim = activePanel === 'catalog';
   if (scrim) {
-    scrim.classList.toggle('is-visible', hasPanel);
-    scrim.setAttribute('aria-hidden', String(!hasPanel));
+    scrim.classList.toggle('is-visible', showScrim);
+    scrim.setAttribute('aria-hidden', String(!showScrim));
   }
 
   document.body.classList.toggle('has-open-panel', hasPanel);
+  document.body.classList.toggle('has-open-inspector', activePanel === 'inspector');
 
   for (const trigger of triggers) {
     const active = trigger.dataset.uiOpenPanel === activePanel &&
@@ -54,10 +57,14 @@ function syncPanels() {
   }
 }
 
-function closePanel() {
+function closePanel(restoreFocus = true) {
   if (activePanel === null) return;
   activePanel = null;
   syncPanels();
+
+  const trigger = lastPanelTrigger;
+  lastPanelTrigger = null;
+  if (restoreFocus) trigger?.focus();
 }
 
 function closeWidgets(restoreFocus = true) {
@@ -78,7 +85,7 @@ function closeWidgets(restoreFocus = true) {
 function openWidgets() {
   if (!widgetsOverlay || !widgetsButton) return;
 
-  closePanel();
+  closePanel(false);
   widgetsOpen = true;
   widgetsOverlay.hidden = false;
   widgetsOverlay.setAttribute('aria-hidden', 'false');
@@ -92,21 +99,22 @@ function openWidgets() {
   widgetsCloseButton?.focus();
 }
 
-function openPanel(name) {
+function openPanel(name, opener = null) {
   if (!panels[name]) return;
   closeWidgets(false);
+  if (opener) lastPanelTrigger = opener;
   activePanel = name;
   syncPanels();
 }
 
-function togglePanel(name) {
+function togglePanel(name, opener = null) {
   if (activePanel === name) closePanel();
-  else openPanel(name);
+  else openPanel(name, opener);
 }
 
-function openInspector(tab = 'settings') {
+function openInspector(tab = 'settings', opener = null) {
   setInspectorTab(tab);
-  openPanel('inspector');
+  openPanel('inspector', opener);
 }
 
 for (const trigger of triggers) {
@@ -114,13 +122,16 @@ for (const trigger of triggers) {
     const name = trigger.dataset.uiOpenPanel;
 
     if (name === 'inspector') {
-      const tab = trigger.dataset.uiTab || 'settings';
-      if (activePanel === 'inspector') setInspectorTab(tab);
-      else openInspector(tab);
+      const tab = trigger.dataset.uiTab || activeInspectorTab;
+      if (activePanel === 'inspector' && trigger.dataset.uiToggle === 'true') {
+        closePanel();
+      } else {
+        openInspector(tab, trigger);
+      }
       return;
     }
 
-    togglePanel(name);
+    togglePanel(name, trigger);
   });
 }
 
@@ -159,8 +170,11 @@ document.addEventListener('keydown', event => {
 
   if (activePanel) {
     closePanel();
-    document.querySelector('[data-ui-open-panel]')?.focus();
   }
+});
+
+window.addEventListener('spatial:object-selected', () => {
+  if (activePanel === 'inspector') setInspectorTab('object');
 });
 
 const hudBindings = [
