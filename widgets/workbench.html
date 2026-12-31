@@ -2297,6 +2297,7 @@ body{min-height:100vh}
 .period-subtitle{display:block;margin-top:4px;text-transform:none;letter-spacing:0;font-size:10px;font-weight:500;line-height:1.35;color:inherit;opacity:.82}
 @media(max-width:680px){.bbch-observation{min-width:0;width:100%;max-width:none}.bbch-observation select{font-size:10px}.period-code{font-size:10px}.period-subtitle{font-size:9px}}
 
+.recipe-assumption-note{margin:8px 0;padding:9px 11px;border-left:3px solid var(--ui-accent);border-radius:0 7px 7px 0;background:var(--ui-panel2);color:var(--ui-muted);font-size:11px;line-height:1.45}
 </style></head>
 <body><div class="unified-shell">
 <header class="unified-header">
@@ -3931,6 +3932,7 @@ const window=scopedWindow;
             <span class="step-num">3</span>
             <span>Добавьте <b>комплекс микроэлементов</b>: ${micronutrientComplexMl} мл.</span>
           </div>
+          <div class="recipe-assumption-note">Дозировка сохранена из исходной модели. Уточните элементный состав и концентрацию конкретного комплекса перед использованием; значение не является универсальной нормой.</div>
           <div class="step-row">
             <span class="step-num">4</span>
             <span>Доведите объем водой до 10 л. Проверьте целевой EC: <b>${data.ec.toFixed(2)}</b> и доведите pH до <b>${data.ph.toFixed(1)}</b>.</span>
