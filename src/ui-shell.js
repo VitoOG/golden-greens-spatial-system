@@ -41,7 +41,8 @@ function syncPanels() {
   }
 
   const hasPanel = activePanel !== null;
-  const showScrim = activePanel === 'catalog';
+  // Both drawers are non-modal: never put a full-screen layer over the scene.
+  const showScrim = false;
   if (scrim) {
     scrim.classList.toggle('is-visible', showScrim);
     scrim.setAttribute('aria-hidden', String(!showScrim));
@@ -145,10 +146,6 @@ for (const button of document.querySelectorAll('.panel-close')) {
 for (const tab of inspectorTabs) {
   tab.addEventListener('click', () => setInspectorTab(tab.dataset.inspectorTab));
 }
-
-$('productList')?.addEventListener('click', event => {
-  if (event.target.closest('.product-card')) closePanel();
-});
 
 widgetsButton?.addEventListener('click', () => {
   if (widgetsOpen) closeWidgets();
