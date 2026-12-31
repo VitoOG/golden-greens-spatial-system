@@ -52,6 +52,26 @@ for (const id of ['nutrients', 'lighting', 'climate']) {
 }
 assert.ok(widget.includes('<title>Golden Greens — Interactive Engineering Modules</title>'), 'public widget title missing');
 
+assert.ok(widget.includes('id="bbch-stage"'), 'manual BBCH observation selector missing');
+assert.ok(widget.includes('id="bbch-stage-help"'), 'BBCH phenology guidance missing');
+assert.ok(widget.includes('Неделя цикла не назначает BBCH автоматически'), 'week-to-BBCH inference warning missing');
+assert.ok(widget.includes('Период программы'), 'nutrient table must distinguish program periods from phenological stages');
+for (const period of ['A · 1–4 нед.', 'B · 5–8 нед.', 'C · 9–10 нед.', 'D · 11–12 нед.']) {
+  assert.ok(widget.includes(period), `missing program period ${period}`);
+}
+for (const obsolete of ['Вегетация (1–4 нед)', 'Цветение (5–8 нед)', 'PK-окно (9–10 нед)', 'Промывка (11–12 нед)', 'Аквамикс', 'aquamix_ml', 'aquaMl']) {
+  assert.ok(!widget.includes(obsolete), `obsolete public label or identifier remains: ${obsolete}`);
+}
+assert.ok(widget.includes('Комплекс микроэлементов'), 'micronutrient complex label missing');
+assert.ok(widget.includes('micronutrient_complex_ml'), 'neutral micronutrient data key missing');
+assert.ok(widget.includes('function updateWeekNote(n)'), 'separate BBCH status display missing');
+assert.ok(widget.includes('Фактический BBCH не указан.'), 'BBCH must not be inferred from calendar week');
+const nutritionScript = widget.match(/<script data-module-script="module-nutrients">([\\s\\S]*?)<\\/script>/)?.[1] || '';
+assert.ok(nutritionScript.includes("stage: 'Период A'"), 'nutrition schedule period A label missing');
+assert.ok(nutritionScript.includes("stage: 'Период B'"), 'nutrition schedule period B label missing');
+assert.ok(nutritionScript.includes("stage: 'Период C'"), 'nutrition schedule period C label missing');
+assert.ok(nutritionScript.includes("stage: 'Период D'"), 'nutrition schedule period D label missing');
+
 class FakeClassList {
   constructor() { this.values = new Set(); }
   toggle(name, force) {
