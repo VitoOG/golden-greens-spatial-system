@@ -5,7 +5,7 @@
 <button id="catalogToggleButton" class="quiet-button" type="button" data-ui-open-panel="catalog" aria-controls="catalogPanel" aria-expanded="false">Sistemas</button>
 <button id="settingsToggleButton" class="quiet-button" type="button" data-ui-open-panel="inspector" data-ui-tab="settings" aria-controls="inspectorPanel" aria-expanded="false">Parámetros</button>
 <button id="dashboardToggleButton" class="quiet-button" type="button" data-ui-open-panel="inspector" data-ui-tab="dashboard" aria-controls="inspectorPanel" aria-expanded="false">Indicadores</button>
-<button id="widgetsToggleButton" class="quiet-button" type="button" disabled title="Los módulos estarán disponibles después de preparar una versión pública independiente.">Widgets</button>
+<button id="widgetsToggleButton" class="quiet-button" type="button" aria-controls="widgetsOverlay" aria-haspopup="dialog" aria-expanded="false">Módulos</button>
 <details class="project-menu"><summary class="quiet-button">Proyecto</summary><div class="project-menu-content">
 <button id="campusButton" type="button">Campus</button><button id="homeViewButton" type="button">Vista general</button>
 <button id="importJsonButton" type="button">Importar JSON</button><button id="exportJsonButton" type="button">Pasaporte JSON</button>
@@ -30,4 +30,18 @@
 <section class="inspector-section" data-inspector-view="settings"><div class="section-title"><span>03</span> Condiciones de cálculo</div><div class="dimension-grid two-col"><label>PPFD objetivo<input id="ppfdInput" type="number" min="0" max="1500" step="10"></label><label>PPE de la luminaria<input id="ppeInput" type="number" min="0.1" max="5" step="0.1"></label><label>Fotoperiodo, h/día<input id="photoperiodInput" type="number" min="0" max="24" step="0.5"></label><label>ACH, 1/h<input id="achInput" type="number" min="0" max="60" step="0.5"></label></div><div class="form-note">PPFD, PPE, fotoperiodo y ACH son parámetros de escenario editables, no valores universales para todos los cultivos.</div></section>
 <section class="inspector-section calculation-section" data-inspector-view="dashboard" hidden><div class="section-title"><span>04</span> Indicadores rápidos</div><div class="metric-grid"><div class="metric-card"><span id="floorAreaLabel">Superficie de suelo</span><strong id="floorAreaMetric">—</strong><small>m²</small></div><div class="metric-card"><span id="grossVolumeLabel">Volumen bruto</span><strong id="grossVolumeMetric">—</strong><small>m³</small></div><div class="metric-card"><span>Superficie de cultivo</span><strong id="growAreaMetric">—</strong><small>m²</small></div><div class="metric-card"><span>LED calculado</span><strong id="ledPowerMetric">—</strong><small>kW · estimación</small></div><div class="metric-card"><span>Caudal de aire</span><strong id="airflowMetric">—</strong><small>m³/h · según ACH</small></div><div class="metric-card"><span>Energía LED</span><strong id="energyMetric">—</strong><small>kWh/día</small></div><div class="metric-card"><span>Carga conocida*</span><strong id="knownLoadMetric">—</strong><small>kW · incompleta</small></div></div><div id="calcStatus" class="calculation-status">Cálculo preliminar. Requiere verificación de ingeniería.</div></section>
 <section class="inspector-section selected-inspector-section" data-inspector-view="object" hidden><div class="section-title"><span>05</span> Ficha del objeto</div><div id="objectInspector" class="object-inspector"><span class="eyebrow">PERFIL DEL OBJETO</span><strong>Selecciona un componente en la escena 3D</strong><p>Haz clic en un objeto para ver su función, dimensiones y propiedades de ingeniería.</p></div></section></aside></main>
+
+<div id="widgetsOverlay" class="widgets-overlay" hidden aria-hidden="true">
+  <section class="widgets-dialog" role="dialog" aria-modal="true" aria-labelledby="widgetsDialogTitle">
+    <header class="widgets-header">
+      <div class="widgets-header-copy">
+        <div class="eyebrow">ENGINEERING WIDGETS</div>
+        <h2 id="widgetsDialogTitle">Módulos interactivos</h2>
+        <p>Plan de nutrición · Perfil lumínico · Microclima</p>
+      </div>
+      <button id="closeWidgetsButton" class="widgets-close" type="button">Cerrar</button>
+    </header>
+    <iframe id="widgetsFrame" class="widgets-frame" title="Módulos interactivos" data-src="../widgets/workbench.html" loading="lazy" referrerpolicy="no-referrer"></iframe>
+  </section>
+</div>
 <footer class="app-footer"><span>GOLDEN GREENS · SPATIAL PRODUCT SYSTEM</span><span>MODELO DE DISEÑO ≠ DISEÑO DE INGENIERÍA VERIFICADO</span><span id="renderStatus">INICIALIZANDO WEBGL…</span></footer></div><script type="module" src="../src/main.js"></script></body></html>
