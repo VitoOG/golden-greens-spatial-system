@@ -11,7 +11,7 @@ const widget = readFileSync('widgets/workbench.html', 'utf8');
 
 const required = [
   'catalogPanel', 'inspectorPanel', 'panelScrim', 'catalogToggleButton',
-  'settingsToggleButton', 'dashboardToggleButton', 'widgetsToggleButton',
+  'inspectorToggleButton', 'widgetsToggleButton',
   'widgetsOverlay', 'widgetsFrame', 'closeWidgetsButton', 'objectDetailsButton',
   'lengthInput', 'widthInput', 'heightInput', 'chambersInput', 'unitsInput',
   'levelsInput', 'unitWidthInput', 'ppfdInput', 'ppeInput', 'photoperiodInput',
@@ -41,8 +41,10 @@ assert.ok(shell.includes('function closePanel('), 'explicit closePanel missing')
 assert.ok(shell.includes('scrim?.addEventListener'), 'backdrop close handler missing');
 assert.ok(!shell.includes('activePanel === next ? null : next'), 'ambiguous panel toggle implementation remains');
 assert.ok(css.includes('.workspace.cockpit-workspace{isolation:isolate}'), 'drawer stacking context missing');
-assert.ok(css.includes('.panel-scrim{z-index:10}'), 'backdrop layer missing');
-assert.ok(css.includes('.ui-drawer{z-index:20}'), 'drawer must be above backdrop');
+assert.ok(css.includes('.panel-scrim{z-index:10}'), 'catalogue backdrop layer missing');
+assert.ok(css.includes('.ui-drawer{z-index:20}'), 'drawer must be above catalogue backdrop');
+assert.ok(css.includes('max-height:min(58dvh,560px)'), 'mobile inspector must leave usable scene area visible');
+assert.ok(css.includes('.drawer-grip'), 'mobile inspector drawer handle missing');
 
 for (const id of ['module-nutrients', 'module-lighting', 'module-climate']) {
   assert.ok(widget.includes(`id="${id}"`), `missing widget module ${id}`);
@@ -144,8 +146,7 @@ widgetsFrame.dataset.src = './widgets/workbench.html';
 
 const triggers = [
   element('catalogToggleButton', { uiOpenPanel: 'catalog' }),
-  element('settingsToggleButton', { uiOpenPanel: 'inspector', uiTab: 'settings' }),
-  element('dashboardToggleButton', { uiOpenPanel: 'inspector', uiTab: 'dashboard' }),
+  element('inspectorToggleButton', { uiOpenPanel: 'inspector', uiToggle: 'true' }),
   element('objectDetailsButton', { uiOpenPanel: 'inspector', uiTab: 'object' })
 ];
 const tabs = [
@@ -184,29 +185,53 @@ const document = {
     (documentHandlers[type] ||= []).push(callback);
   }
 };
-const window = { addEventListener() {} };
+const windowHandlers = {};
+const window = {
+  addEventListener(type, callback) { (windowHandlers[type] ||= []).push(callback); },
+  dispatch(type, detail = {}) {
+    for (const callback of windowHandlers[type] || []) callback({ type, detail });
+  }
+};
 
 runInNewContext(shell, { document, window });
 
 triggers[1].dispatch('click');
-assert.equal(inspectorPanel.inert, false, 'settings trigger should open inspector');
-assert.equal(scrim.classList.contains('is-visible'), true, 'scrim should show with inspector');
+assert.equal(inspectorPanel.inert, false, 'inspector launcher should open drawer');
+assert.equal(triggers[1].getAttribute('aria-expanded'), 'true', 'inspector launcher should expose expanded state');
+assert.equal(scrim.classList.contains('is-visible'), false, 'inspector must not activate the scene-blocking scrim');
+assert.equal(scrim.getAttribute('aria-hidden'), 'true', 'inspector keeps backdrop hidden from interaction');
 
 tabs[1].dispatch('click');
 assert.equal(inspectorPanel.inert, false, 'switching inspector tabs must not close the panel');
 assert.equal(views[1].hidden, false, 'dashboard view should become visible');
 assert.equal(views[0].hidden, true, 'settings view should become hidden');
 
-triggers[1].dispatch('click');
-assert.equal(inspectorPanel.inert, false, 'top-level tab trigger must keep an open inspector open');
-assert.equal(views[0].hidden, false, 'settings view should become visible');
+// Clicking a scene object while the drawer is open updates the object view without closing the drawer.
+window.dispatch('spatial:object-selected', { id: 'GG-OBJECT-01' });
+assert.equal(inspectorPanel.inert, false, 'scene object selection must leave inspector open');
+assert.equal(views[2].hidden, false, 'scene object selection should show the object passport');
+assert.equal(scrim.classList.contains('is-visible'), false, 'scene must remain clickable while inspector is open');
 
-scrim.dispatch('click');
-assert.equal(inspectorPanel.inert, true, 'backdrop should close inspector');
-assert.equal(scrim.classList.contains('is-visible'), false, 'scrim should hide after close');
+triggers[1].dispatch('click');
+assert.equal(inspectorPanel.inert, true, 'inspector launcher should close an already open drawer');
+assert.equal(triggers[1].getAttribute('aria-expanded'), 'false', 'inspector launcher should report collapsed state');
+
+triggers[2].dispatch('click');
+assert.equal(inspectorPanel.inert, false, 'object details action should open inspector');
+assert.equal(views[2].hidden, false, 'object details action should open object tab');
+assert.equal(scrim.classList.contains('is-visible'), false, 'object inspector must not block scene interaction');
+documentHandlers.keydown[0]({ key: 'Escape' });
+assert.equal(inspectorPanel.inert, true, 'Escape should dismiss inspector');
+assert.equal(triggers[2].focused, true, 'Escape should restore focus to the invoking object-details action');
 
 triggers[0].dispatch('click');
 assert.equal(catalogPanel.inert, false, 'catalog trigger should open catalog');
+assert.equal(scrim.classList.contains('is-visible'), true, 'catalogue should retain its modal backdrop');
+scrim.dispatch('click');
+assert.equal(catalogPanel.inert, true, 'catalogue backdrop should close catalogue');
+assert.equal(triggers[0].focused, true, 'closing catalogue restores focus to its launcher');
+
+triggers[0].dispatch('click');
 productList.dispatch('click', { target: { closest: selector => selector === '.product-card' ? {} : null } });
 assert.equal(catalogPanel.inert, true, 'selecting a product should close catalog');
 
@@ -224,4 +249,8 @@ triggers[3].dispatch('click');
 documentHandlers.keydown[0]({ key: 'Escape' });
 assert.equal(inspectorPanel.inert, true, 'Escape should dismiss the active drawer');
 
-console.log('Spatial cockpit: RU/ES structure, layer ordering, drawer interactions and widgets passed.');
+assert.ok(main.includes("state.pointer.button===0"), 'only primary click should select a scene object');
+assert.ok(main.includes("spatial:object-selected"), 'scene selection event must reach the inspector');
+assert.ok(shell.includes("activePanel === 'catalog'"), 'only catalogue selection should enable the scrim');
+
+console.log('Spatial cockpit: non-modal inspector, canvas object selection, drawer state, catalogue backdrop and widgets passed.');
