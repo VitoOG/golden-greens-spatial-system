@@ -52,6 +52,48 @@ for (const id of ['nutrients', 'lighting', 'climate']) {
 }
 assert.ok(widget.includes('<title>Golden Greens — Interactive Engineering Modules</title>'), 'public widget title missing');
 
+assert.ok(widget.includes('id="bbch-stage"'), 'manual BBCH observation selector missing');
+assert.ok(widget.includes('id="bbch-stage-help"'), 'BBCH phenology guidance missing');
+assert.ok(widget.includes('Неделя цикла не назначает BBCH автоматически'), 'week-to-BBCH inference warning missing');
+assert.ok(widget.includes('Период программы'), 'nutrient table must distinguish program periods from phenological stages');
+for (const period of ['A · 1–4 нед.', 'B · 5–8 нед.', 'C · 9–10 нед.', 'D · 11–12 нед.']) {
+  assert.ok(widget.includes(period), `missing program period ${period}`);
+}
+for (const obsolete of ['Вегетация (1–4 нед)', 'Цветение (5–8 нед)', 'PK-окно (9–10 нед)', 'Промывка (11–12 нед)', 'Аквамикс', 'aquamix_ml', 'aquaMl']) {
+  assert.ok(!widget.includes(obsolete), `obsolete public label or identifier remains: ${obsolete}`);
+}
+assert.ok(widget.includes('Комплекс микроэлементов'), 'micronutrient complex label missing');
+assert.ok(widget.includes('micronutrient_complex_ml'), 'neutral micronutrient data key missing');
+assert.ok(widget.includes('значение не является универсальной нормой'), 'micronutrient dose caveat missing');
+assert.ok(widget.includes('function updateWeekNote(n)'), 'separate BBCH status display missing');
+assert.ok(widget.includes('Фактический BBCH не указан.'), 'BBCH must not be inferred from calendar week');
+const nutritionStart = widget.indexOf('<script data-module-script="module-nutrients">');
+const nutritionEnd = widget.indexOf('</script>', nutritionStart);
+const nutritionScript = nutritionStart >= 0 && nutritionEnd > nutritionStart
+  ? widget.slice(nutritionStart, nutritionEnd)
+  : '';
+assert.ok(nutritionScript.includes("programPeriod: 'Период A'"), 'nutrition schedule period A label missing');
+assert.ok(nutritionScript.includes("programPeriod: 'Период B'"), 'nutrition schedule period B label missing');
+assert.ok(nutritionScript.includes("programPeriod: 'Период C'"), 'nutrition schedule period C label missing');
+assert.ok(nutritionScript.includes("programPeriod: 'Период D'"), 'nutrition schedule period D label missing');
+
+const lightingStart = widget.indexOf('<script data-module-script="module-lighting">');
+const lightingEnd = widget.indexOf('</script>', lightingStart);
+const lightingScript = lightingStart >= 0 && lightingEnd > lightingStart
+  ? widget.slice(lightingStart, lightingEnd)
+  : '';
+assert.ok(lightingScript.includes('lightingProfile'), 'lighting calendar profile field missing');
+assert.ok(!lightingScript.includes('phaseName'), 'legacy lighting phenology field remains');
+for (const obsolete of ["'Вегетация'", "'Предцвет'", "'Цветение'", "'Финал'"]) {
+  assert.ok(!lightingScript.includes(obsolete), `legacy lighting phase remains: ${obsolete}`);
+}
+assert.ok(widget.includes('id="week-profile-badge"'), 'lighting profile badge missing');
+assert.ok(widget.includes('id="metric-profile"'), 'lighting profile metric missing');
+assert.ok(nutritionScript.includes("programKey: 'flush'"), 'final nutrient program key missing');
+assert.ok(!nutritionScript.includes('stageKey'), 'legacy phenotype-like schedule key remains');
+assert.ok(!nutritionScript.includes('data.stage'), 'legacy phenotype-like schedule property remains');
+
+
 class FakeClassList {
   constructor() { this.values = new Set(); }
   toggle(name, force) {
