@@ -124,7 +124,8 @@ for (const trigger of triggers) {
     if (name === 'inspector') {
       const tab = trigger.dataset.uiTab || activeInspectorTab;
       if (activePanel === 'inspector' && trigger.dataset.uiToggle === 'true') {
-        closePanel();
+        closePanel(false);
+        trigger.focus();
       } else {
         openInspector(tab, trigger);
       }
