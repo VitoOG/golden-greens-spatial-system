@@ -72,10 +72,14 @@ const nutritionEnd = widget.indexOf('</script>', nutritionStart);
 const nutritionScript = nutritionStart >= 0 && nutritionEnd > nutritionStart
   ? widget.slice(nutritionStart, nutritionEnd)
   : '';
-assert.ok(nutritionScript.includes("stage: 'Период A'"), 'nutrition schedule period A label missing');
-assert.ok(nutritionScript.includes("stage: 'Период B'"), 'nutrition schedule period B label missing');
-assert.ok(nutritionScript.includes("stage: 'Период C'"), 'nutrition schedule period C label missing');
-assert.ok(nutritionScript.includes("stage: 'Период D'"), 'nutrition schedule period D label missing');
+assert.ok(nutritionScript.includes("programPeriod: 'Период A'"), 'nutrition schedule period A label missing');
+assert.ok(nutritionScript.includes("programPeriod: 'Период B'"), 'nutrition schedule period B label missing');
+assert.ok(nutritionScript.includes("programPeriod: 'Период C'"), 'nutrition schedule period C label missing');
+assert.ok(nutritionScript.includes("programPeriod: 'Период D'"), 'nutrition schedule period D label missing');
+assert.ok(nutritionScript.includes("programKey: 'flush'"), 'final nutrient program key missing');
+assert.ok(!nutritionScript.includes('stageKey'), 'legacy phenotype-like schedule key remains');
+assert.ok(!nutritionScript.includes('data.stage'), 'legacy phenotype-like schedule property remains');
+
 
 class FakeClassList {
   constructor() { this.values = new Set(); }
