@@ -22,7 +22,7 @@
 <button id="catalogToggleButton" class="quiet-button" type="button" data-ui-open-panel="catalog" aria-controls="catalogPanel" aria-expanded="false">Системы</button>
 <button id="settingsToggleButton" class="quiet-button" type="button" data-ui-open-panel="inspector" data-ui-tab="settings" aria-controls="inspectorPanel" aria-expanded="false">Параметры</button>
 <button id="dashboardToggleButton" class="quiet-button" type="button" data-ui-open-panel="inspector" data-ui-tab="dashboard" aria-controls="inspectorPanel" aria-expanded="false">Показатели</button>
-<button id="widgetsToggleButton" class="quiet-button" type="button" disabled title="Модули появятся после подготовки отдельной публичной сборки.">Widgets</button>
+<button id="widgetsToggleButton" class="quiet-button" type="button" aria-controls="widgetsOverlay" aria-haspopup="dialog" aria-expanded="false">Модули</button>
 <details class="project-menu"><summary class="quiet-button">Проект</summary><div class="project-menu-content">
 <button id="campusButton" type="button">Кампус</button><button id="homeViewButton" type="button">Общий вид</button>
 <button id="importJsonButton" type="button">Импорт JSON</button><button id="exportJsonButton" type="button">Паспорт JSON</button>
@@ -166,7 +166,21 @@
       </aside>
     </main>
 
-    <footer class="app-footer">
+    
+<div id="widgetsOverlay" class="widgets-overlay" hidden aria-hidden="true">
+  <section class="widgets-dialog" role="dialog" aria-modal="true" aria-labelledby="widgetsDialogTitle">
+    <header class="widgets-header">
+      <div class="widgets-header-copy">
+        <div class="eyebrow">ENGINEERING WIDGETS</div>
+        <h2 id="widgetsDialogTitle">Интерактивные модули</h2>
+        <p>План питания · Световой профиль · Микроклимат</p>
+      </div>
+      <button id="closeWidgetsButton" class="widgets-close" type="button">Закрыть</button>
+    </header>
+    <iframe id="widgetsFrame" class="widgets-frame" title="Интерактивные модули" data-src="./widgets/workbench.html" loading="lazy" referrerpolicy="no-referrer"></iframe>
+  </section>
+</div>
+<footer class="app-footer">
       <span>GOLDEN GREENS · SPATIAL PRODUCT SYSTEM</span>
       <span>DESIGN MODEL ≠ VERIFIED ENGINEERING DESIGN</span>
       <span id="renderStatus">INITIALIZING WEBGL…</span>
