@@ -2442,8 +2442,8 @@ body{min-height:100vh}
           <span class="lumi-headline-s metric-val" id="metric-power">4.80 усл. ед.</span>
         </div>
         <div class="metric-item">
-          <span class="lumi-body-s" style="color: var(--on-surface-variant);">Фаза и фотопериод</span>
-          <span class="lumi-headline-s metric-val" id="metric-phase">Цветение &bull; 12/12</span>
+          <span class="lumi-body-s" style="color: var(--on-surface-variant);">Профиль и фотопериод</span>
+          <span class="lumi-headline-s metric-val" id="metric-profile">Цветение &bull; 12/12</span>
         </div>
         <div class="metric-item">
           <span class="lumi-body-s" style="color: var(--on-surface-variant);">Активный профиль</span>
@@ -2475,7 +2475,7 @@ body{min-height:100vh}
         <div class="slider-deck">
           <div class="slider-header">
             <label class="lumi-body-m" for="week-slider">Выбор недели цикла (1–12)</label>
-            <span class="lumi-body-s" id="week-phase-badge" style="color: var(--on-surface-variant);">Неделя 7 &bull; Цветение (12/12)</span>
+            <span class="lumi-body-s" id="week-profile-badge" style="color: var(--on-surface-variant);">Неделя 7 &bull; Профиль света C (12/12)</span>
           </div>
           <div class="slider-track-row">
             <input type="range" id="week-slider" class="lumi-slider" min="1" max="12" step="1" value="7" style="--progress: 54.55%;" aria-label="Выбор недели цикла от 1 до 12">
@@ -4203,7 +4203,7 @@ const window=scopedWindow;
       if (week <= 4) {
         return {
           week,
-          phaseName: 'Вегетация',
+          lightingProfile: 'Профиль света A',
           ratio: '18/6',
           dayHours: 18,
           states: {
@@ -4217,7 +4217,7 @@ const window=scopedWindow;
       if (week <= 6) {
         return {
           week,
-          phaseName: 'Предцвет',
+          lightingProfile: 'Профиль света B',
           ratio: '14/10',
           dayHours: 14,
           states: {
@@ -4231,7 +4231,7 @@ const window=scopedWindow;
       if (week <= 10) {
         return {
           week,
-          phaseName: 'Цветение',
+          lightingProfile: 'Профиль света C',
           ratio: '12/12',
           dayHours: 12,
           states: {
@@ -4244,7 +4244,7 @@ const window=scopedWindow;
       }
       return {
         week,
-        phaseName: 'Финал',
+        lightingProfile: 'Профиль света D',
         ratio: '11/13',
         dayHours: 11,
         states: {
@@ -4370,13 +4370,13 @@ const window=scopedWindow;
       const subtitleEl = document.getElementById('subtitle-readout');
       if (subtitleEl) {
         if (subtitleEl) subtitleEl.innerHTML = state.scale === 'weeks'
-          ? `Режим: ${phaseMeta.name} &bull; Выбрана Неделя ${weekObj.week} (${weekObj.phaseName}, ${weekObj.ratio})`
-          : `Суточный цикл 00:00–24:00 &bull; Неделя ${weekObj.week} (${weekObj.phaseName}, ${weekObj.ratio})`;
+          ? `Режим: ${phaseMeta.name} &bull; Выбрана Неделя ${weekObj.week} (${weekObj.lightingProfile}, ${weekObj.ratio})`
+          : `Суточный цикл 00:00–24:00 &bull; Неделя ${weekObj.week} (${weekObj.lightingProfile}, ${weekObj.ratio})`;
       }
 
-      const weekBadge = document.getElementById('week-phase-badge');
+      const weekBadge = document.getElementById('week-profile-badge');
       if (weekBadge) {
-        if (weekBadge) weekBadge.innerHTML = `Неделя ${weekObj.week} &bull; ${weekObj.phaseName} (${weekObj.ratio})`;
+        if (weekBadge) weekBadge.innerHTML = `Неделя ${weekObj.week} &bull; ${weekObj.lightingProfile} (${weekObj.ratio})`;
       }
 
       const phaseHint = document.getElementById('phase-hint');
@@ -4404,11 +4404,11 @@ const window=scopedWindow;
 
       const totalPower = computePowerSum(targetWeek.states[targetPhase]);
       const powerEl = document.getElementById('metric-power');
-      const phaseEl = document.getElementById('metric-phase');
+      const phaseEl = document.getElementById('metric-profile');
       const pointEl = document.getElementById('metric-point');
 
       if (powerEl) powerEl.textContent = `${totalPower.toFixed(2)} усл. ед.`;
-      if (phaseEl) phaseEl.innerHTML = `${targetWeek.phaseName} &bull; ${targetWeek.ratio}`;
+      if (phaseEl) phaseEl.innerHTML = `${targetWeek.lightingProfile} &bull; ${targetWeek.ratio}`;
       if (pointEl) pointEl.textContent = pointLabel;
     }
 
@@ -4461,7 +4461,7 @@ const window=scopedWindow;
                   const idx = items[0].dataIndex;
                   if (state.scale === 'weeks') {
                     const w = WEEKS_DATA[idx];
-                    return `Неделя ${w.week} — ${w.phaseName} (${PHASE_LABELS[state.phase].name})`;
+                    return `Неделя ${w.week} — ${w.lightingProfile} (${PHASE_LABELS[state.phase].name})`;
                   } else {
                     const w = WEEKS_DATA[state.selectedWeek - 1];
                     const schedule = buildDailySchedule(w);
