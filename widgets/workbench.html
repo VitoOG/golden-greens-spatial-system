@@ -2287,12 +2287,23 @@ html,body{height:auto!important;min-height:100%;overflow-x:hidden;overflow-y:aut
 body{min-height:100vh}
 .unified-shell,.unified-content,.module-root,.module-root .widget-container{height:auto!important;max-height:none!important;overflow:visible!important}
 .widget-viewport{touch-action:auto}
+
+/* BBCH is an observed phenology field, not a calendar-derived schedule phase. */
+.bbch-observation{display:flex;flex-direction:column;gap:6px;min-width:min(330px,100%);max-width:480px;padding:10px 12px;border:1px solid var(--ui-line);border-radius:11px;background:var(--ui-panel)}
+.bbch-observation label{display:block;color:var(--ui-muted);font-size:10px;font-weight:750}
+.bbch-observation select{width:100%;min-height:36px;border:1px solid var(--ui-line);border-radius:7px;padding:7px 9px;background:var(--ui-panel2);color:var(--ui-text);font:inherit;font-size:11px}
+.bbch-observation p{margin:0;color:var(--ui-muted);font-size:10px;line-height:1.45}
+.period-code{display:block;font-size:12px;font-weight:750}
+.period-subtitle{display:block;margin-top:4px;text-transform:none;letter-spacing:0;font-size:10px;font-weight:500;line-height:1.35;color:inherit;opacity:.82}
+@media(max-width:680px){.bbch-observation{min-width:0;width:100%;max-width:none}.bbch-observation select{font-size:10px}.period-code{font-size:10px}.period-subtitle{font-size:9px}}
+
 </style></head>
 <body><div class="unified-shell">
 <header class="unified-header">
  <div class="header-copy"><div class="eyebrow">CEA · CPS · MODEL WORKBENCH</div><h1>Golden Greens — Engineering Modules</h1><p>Питательный раствор, спектральное освещение и микроклимат в одном интерфейсе.</p></div>
  <div class="global-tools">
-  <div class="shared-week"><label for="shared-week">Общая неделя плана питания и освещения</label><div class="week-control"><input id="shared-week" type="range" min="1" max="12" value="7" step="1"><output id="shared-week-value">07 / 12</output></div><p id="phase-note" aria-live="polite">Неделя 7 · проверьте фазовые различия исходных моделей.</p></div>
+  <div class="shared-week"><label for="shared-week">Неделя программы питания и освещения</label><div class="week-control"><input id="shared-week" type="range" min="1" max="12" value="7" step="1"><output id="shared-week-value">07 / 12</output></div><p id="phase-note" aria-live="polite">Неделя 7 · период B. Фактический BBCH выбирается отдельно по морфологическим признакам.</p></div>
+  <div class="bbch-observation"><label for="bbch-stage">Фактическая фенологическая стадия · BBCH</label><select id="bbch-stage" aria-describedby="bbch-stage-help"><option value="">Не выбрана</option><option value="00–09">BBCH 00–09 · Прорастание и появление всходов</option><option value="10–19">BBCH 10–19 · Развитие листьев</option><option value="20–29">BBCH 20–29 · Формирование боковых побегов</option><option value="30–39">BBCH 30–39 · Удлинение стебля и развитие побегов</option><option value="40–49">BBCH 40–49 · Стадия, уточняемая по культуре</option><option value="50–59">BBCH 50–59 · Появление соцветий</option><option value="60–69">BBCH 60–69 · Цветение</option><option value="70–79">BBCH 70–79 · Развитие плодов или семян</option><option value="80–89">BBCH 80–89 · Созревание плодов или семян</option><option value="90–99">BBCH 90–99 · Старение и завершение цикла</option></select><p id="bbch-stage-help">Выбирай по фактическим признакам растения. Неделя цикла не назначает BBCH автоматически; точные подстадии определяются по шкале конкретной культуры.</p></div>
   <div class="scale-tools"><span>Масштаб</span><button type="button" id="zoom-out" aria-label="Уменьшить">−</button><output id="zoom-value">100%</output><button type="button" id="zoom-in" aria-label="Увеличить">+</button><button type="button" id="zoom-reset">По ширине</button><button type="button" id="scroll-top">Наверх</button></div>
  </div>
 </header>
@@ -2323,11 +2334,11 @@ body{min-height:100vh}
       <table class="matrix-table" id="matrixTable">
         <thead>
           <tr>
-            <th class="sticky-corner">Этап</th>
-            <th colspan="4" class="stage-header stage-veg">Вегетация (1–4 нед)</th>
-            <th colspan="4" class="stage-header stage-bloom">Цветение (5–8 нед)</th>
-            <th colspan="2" class="stage-header stage-pk">PK-окно (9–10 нед)</th>
-            <th colspan="2" class="stage-header stage-flush">Промывка (11–12 нед)</th>
+            <th class="sticky-corner">Период программы</th>
+            <th colspan="4" class="stage-header stage-veg"><span class="period-code">A · 1–4 нед.</span><small class="period-subtitle">Ранний профиль</small></th>
+            <th colspan="4" class="stage-header stage-bloom"><span class="period-code">B · 5–8 нед.</span><small class="period-subtitle">Основной профиль</small></th>
+            <th colspan="2" class="stage-header stage-pk"><span class="period-code">C · 9–10 нед.</span><small class="period-subtitle">Профиль P/K</small></th>
+            <th colspan="2" class="stage-header stage-flush"><span class="period-code">D · 11–12 нед.</span><small class="period-subtitle">Завершающий профиль</small></th>
           </tr>
           <tr id="weekHeaderRow">
             <th class="sticky-corner">Неделя</th>
@@ -2344,7 +2355,7 @@ body{min-height:100vh}
     <div class="detail-card" id="detailCard">
       <div class="detail-header">
         <div>
-          <span class="badge-pill" id="selectedWeekBadge">Неделя 1 — Вегетация</span>
+          <span class="badge-pill" id="selectedWeekBadge">Неделя 1 — Период A</span>
           <span class="lumi-body-s" style="color: var(--on-surface-variant); margin-left: 8px;">Расчет замеса на 10 литров</span>
         </div>
       </div>
@@ -3732,26 +3743,26 @@ const window=scopedWindow;
       const w = i + 1;
       if (w <= 4) {
         return {
-          week: w, stage: 'Вегетация', stageKey: 'veg',
-          ca_no3: 0.58, k_no3: 0.10, nh4_no3: 0.10, kh2_po4: 0.38, mg_so4: 0.60, aquamix_ml: 0.40,
+          week: w, stage: 'Период A', stageKey: 'veg',
+          ca_no3: 0.58, k_no3: 0.10, nh4_no3: 0.10, kh2_po4: 0.38, mg_so4: 0.60, micronutrient_complex_ml: 0.40,
           ec: 1.65, ph: 6.0, temp_c: 24, rh_pct: 68, vpd_kpa: 0.95
         };
       } else if (w <= 8) {
         return {
-          week: w, stage: 'Цветение', stageKey: 'bloom',
-          ca_no3: 0.35, k_no3: 0.10, nh4_no3: 0.10, kh2_po4: 0.65, mg_so4: 0.55, aquamix_ml: 0.40,
+          week: w, stage: 'Период B', stageKey: 'bloom',
+          ca_no3: 0.35, k_no3: 0.10, nh4_no3: 0.10, kh2_po4: 0.65, mg_so4: 0.55, micronutrient_complex_ml: 0.40,
           ec: 1.80, ph: 6.0, temp_c: 23, rh_pct: 58, vpd_kpa: 1.15
         };
       } else if (w <= 10) {
         return {
-          week: w, stage: 'PK-окно', stageKey: 'pk',
-          ca_no3: 0.35, k_no3: 0.10, nh4_no3: 0.10, kh2_po4: 1.00, mg_so4: 0.55, aquamix_ml: 0.40,
+          week: w, stage: 'Период C', stageKey: 'pk',
+          ca_no3: 0.35, k_no3: 0.10, nh4_no3: 0.10, kh2_po4: 1.00, mg_so4: 0.55, micronutrient_complex_ml: 0.40,
           ec: 2.15, ph: 5.8, temp_c: 22, rh_pct: 51, vpd_kpa: 1.30
         };
       } else {
         return {
-          week: w, stage: 'Промывка', stageKey: 'flush',
-          ca_no3: 0.0, k_no3: 0.0, nh4_no3: 0.0, kh2_po4: 0.0, mg_so4: 0.0, aquamix_ml: 0.0,
+          week: w, stage: 'Период D', stageKey: 'flush',
+          ca_no3: 0.0, k_no3: 0.0, nh4_no3: 0.0, kh2_po4: 0.0, mg_so4: 0.0, micronutrient_complex_ml: 0.0,
           ec: 0.20, ph: 6.2, temp_c: 21, rh_pct: 48, vpd_kpa: 1.25
         };
       }
@@ -3763,7 +3774,7 @@ const window=scopedWindow;
       { key: 'nh4_no3', name: 'NH₄NO₃', unit: 'г/л', group: 'preps', max: 0.3 },
       { key: 'kh2_po4', name: 'KH₂PO₄', unit: 'г/л', group: 'preps', max: 1.2 },
       { key: 'mg_so4', name: 'MgSO₄', unit: 'г/л', group: 'preps', max: 0.8 },
-      { key: 'aquamix_ml', name: 'Аквамикс', unit: 'мл/л', group: 'preps', max: 0.5 },
+      { key: 'micronutrient_complex_ml', name: 'Комплекс микроэлементов', unit: 'мл/л', group: 'preps', max: 0.5 },
       { key: 'ec', name: 'EC', unit: 'мСм/см', group: 'ec_ph', max: 2.5 },
       { key: 'ph', name: 'pH', unit: '', group: 'ec_ph', max: 7.0 },
       { key: 'temp_c', name: 'Температура', unit: '°C', group: 'thermo', max: 30 },
@@ -3905,7 +3916,7 @@ const window=scopedWindow;
         const nh4Grams = (data.nh4_no3 * 10).toFixed(2);
         const kh2Grams = (data.kh2_po4 * 10).toFixed(2);
         const mgGrams = (data.mg_so4 * 10).toFixed(2);
-        const aquaMl = (data.aquamix_ml * 10).toFixed(2);
+        const micronutrientComplexMl = (data.micronutrient_complex_ml * 10).toFixed(2);
 
         if (stepper) stepper.innerHTML = `
           <div class="step-row">
@@ -3918,7 +3929,7 @@ const window=scopedWindow;
           </div>
           <div class="step-row">
             <span class="step-num">3</span>
-            <span>Внесите микроэлементы: <b>Аквамикс</b>: ${aquaMl} мл.</span>
+            <span>Добавьте <b>комплекс микроэлементов</b>: ${micronutrientComplexMl} мл.</span>
           </div>
           <div class="step-row">
             <span class="step-num">4</span>
@@ -5300,55 +5311,182 @@ moduleRoot.querySelectorAll("[data-climate-mode]").forEach(button=>{
 </script>
 <script id="unified-app-controller">
 (() => {
- "use strict";
- const roots={nutrients:document.getElementById("module-nutrients"),lighting:document.getElementById("module-lighting"),climate:document.getElementById("module-climate")};
- const tabs=[...document.querySelectorAll("[data-open-module]")],ctx=document.getElementById("module-context"),week=document.getElementById("shared-week"),weekOut=document.getElementById("shared-week-value"),phaseNote=document.getElementById("phase-note");
- const zoomOut=document.getElementById("zoom-out"),zoomIn=document.getElementById("zoom-in"),zoomReset=document.getElementById("zoom-reset"),zoomValue=document.getElementById("zoom-value");
- const labels={nutrients:"Рецепт питания на 12 недель",lighting:"Спектральный профиль · 5 каналов · 24 часа",climate:"Микроклимат · карта VPD · квадранты · точка росы"};
- let active="nutrients",scale=1,syncingWeek=false;
- const api=()=>window.__CEA_WIDGETS||{};
- function refresh(id){requestAnimationFrame(()=>{window.dispatchEvent(new Event("resize"));const a=api()[id];if(a&&typeof a.resize==="function"){try{a.resize();}catch(e){console.error("Module resize failed",id,e);}}});}
- function activate(id){if(!roots[id])return;active=id;Object.entries(roots).forEach(([k,r])=>r.hidden=k!==id);tabs.forEach(b=>{const yes=b.dataset.openModule===id;b.classList.toggle("active",yes);b.setAttribute("aria-selected",String(yes));});ctx.textContent=labels[id];refresh(id);}
- tabs.forEach(b=>b.addEventListener("click",()=>activate(b.dataset.openModule)));
- function setWeek(value,origin){
-  const n=Math.min(12,Math.max(1,Math.round(Number(value)||1)));if(syncingWeek)return;syncingWeek=true;
-  try{
-   week.value=String(n);weekOut.value=String(n).padStart(2,"0")+" / 12";
-   const nApi=api().nutrients;if(origin!=="nutrients"&&nApi&&typeof nApi.selectWeek==="function")nApi.selectWeek(n);
-   const lApi=api().lighting;if(origin!=="lighting"&&lApi&&typeof lApi.updateWeek==="function")lApi.updateWeek(n);
-   let note="";if(n>=5&&n<=6)note="Питание: «Цветение» · освещение: «Предцвет».";else if(n>=9&&n<=10)note="Питание: «PK-окно» · освещение: «Цветение».";else if(n>=11)note="Питание: «Промывка» · освещение: «Финал».";else note="Фазы исходных моделей согласованы для этой недели.";
-   phaseNote.textContent="Неделя "+n+" · "+note;
-  }finally{syncingWeek=false;}
- }
- week.addEventListener("input",()=>setWeek(week.value,"shared"));
- roots.nutrients.addEventListener("click",e=>{const cell=e.target.closest("#matrixTable th.week-col, #matrixTable td.cell-val");if(cell&&cell.cellIndex>=1&&cell.cellIndex<=12)setWeek(cell.cellIndex,"nutrients");});
- const lightSlider=roots.lighting.querySelector("#week-slider");if(lightSlider)lightSlider.addEventListener("input",()=>setWeek(lightSlider.value,"lighting"));
- function setScale(v){scale=Math.min(1.3,Math.max(.7,Math.round(v*100)/100));Object.values(roots).forEach(r=>r.style.zoom=String(scale));zoomValue.value=Math.round(scale*100)+"%";requestAnimationFrame(()=>window.dispatchEvent(new Event("resize")));}
- zoomOut.addEventListener("click",()=>setScale(scale-.05));zoomIn.addEventListener("click",()=>setScale(scale+.05));zoomReset.addEventListener("click",()=>setScale(1));
- document.getElementById("scroll-top").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
- document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="ArrowLeft"){e.preventDefault();const i=tabs.findIndex(x=>x.dataset.openModule===active);activate(tabs[Math.max(0,i-1)].dataset.openModule);}else if((e.ctrlKey||e.metaKey)&&e.key==="ArrowRight"){e.preventDefault();const i=tabs.findIndex(x=>x.dataset.openModule===active);activate(tabs[Math.min(tabs.length-1,i+1)].dataset.openModule);}});
+  "use strict";
 
- function notifyOuterHostHeight(){
-  try{
-   if(window.parent===window)return;
-   const shell=document.querySelector(".unified-shell");
-   if(!shell)return;
-   const box=shell.getBoundingClientRect();
-   const height=Math.ceil(Math.max(box.height,shell.scrollHeight,document.documentElement.scrollHeight));
-   if(Number.isFinite(height)&&height>0)window.parent.postMessage({type:"widget-resize",height},"*");
-  }catch(error){console.warn("[CEA] Parent resize notification failed:",error);}
- }
- const shell=document.querySelector(".unified-shell");
- if(typeof ResizeObserver==="function"&&shell){
-  const outerResizeObserver=new ResizeObserver(()=>requestAnimationFrame(notifyOuterHostHeight));
-  outerResizeObserver.observe(shell);
-  const content=document.querySelector(".unified-content");
-  if(content)outerResizeObserver.observe(content);
- }
- window.addEventListener("load",()=>setTimeout(notifyOuterHostHeight,120));
- window.addEventListener("resize",()=>requestAnimationFrame(notifyOuterHostHeight));
- if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>requestAnimationFrame(notifyOuterHostHeight));
+  const roots = {
+    nutrients: document.getElementById("module-nutrients"),
+    lighting: document.getElementById("module-lighting"),
+    climate: document.getElementById("module-climate")
+  };
+  const tabs = [...document.querySelectorAll("[data-open-module]")];
+  const ctx = document.getElementById("module-context");
+  const week = document.getElementById("shared-week");
+  const weekOut = document.getElementById("shared-week-value");
+  const phaseNote = document.getElementById("phase-note");
+  const bbchStage = document.getElementById("bbch-stage");
+  const zoomOut = document.getElementById("zoom-out");
+  const zoomIn = document.getElementById("zoom-in");
+  const zoomReset = document.getElementById("zoom-reset");
+  const zoomValue = document.getElementById("zoom-value");
 
- setWeek(7,"init");activate("nutrients");setScale(1);
+  const labels = {
+    nutrients: "План питания · EC · pH",
+    lighting: "Спектральный профиль · 5 каналов · 24 часа",
+    climate: "Микроклимат · карта VPD · квадранты · точка росы"
+  };
+  const periods = [
+    { from: 1, to: 4, label: "Период A · ранний профиль" },
+    { from: 5, to: 8, label: "Период B · основной профиль" },
+    { from: 9, to: 10, label: "Период C · профиль P/K" },
+    { from: 11, to: 12, label: "Период D · завершающий профиль" }
+  ];
+
+  let active = "nutrients";
+  let scale = 1;
+  let syncingWeek = false;
+
+  const api = () => window.__CEA_WIDGETS || {};
+
+  function refresh(id) {
+    requestAnimationFrame(() => {
+      window.dispatchEvent(new Event("resize"));
+      const moduleApi = api()[id];
+      if (moduleApi && typeof moduleApi.resize === "function") {
+        try {
+          moduleApi.resize();
+        } catch (error) {
+          console.error("Module resize failed", id, error);
+        }
+      }
+    });
+  }
+
+  function activate(id) {
+    if (!roots[id]) return;
+    active = id;
+    Object.entries(roots).forEach(([key, root]) => {
+      root.hidden = key !== id;
+    });
+    tabs.forEach(button => {
+      const selected = button.dataset.openModule === id;
+      button.classList.toggle("active", selected);
+      button.setAttribute("aria-selected", String(selected));
+    });
+    ctx.textContent = labels[id];
+    refresh(id);
+  }
+
+  function selectedPeriod(n) {
+    return periods.find(period => n >= period.from && n <= period.to) || periods[0];
+  }
+
+  function updateWeekNote(n) {
+    const period = selectedPeriod(n);
+    const bbch = bbchStage && bbchStage.value
+      ? "Фактический BBCH: " + bbchStage.options[bbchStage.selectedIndex].textContent + "."
+      : "Фактический BBCH не указан.";
+    phaseNote.textContent = "Неделя " + n + " · " + period.label + ". " + bbch;
+  }
+
+  function setWeek(value, origin) {
+    const n = Math.min(12, Math.max(1, Math.round(Number(value) || 1)));
+    if (syncingWeek) return;
+
+    syncingWeek = true;
+    try {
+      week.value = String(n);
+      weekOut.value = String(n).padStart(2, "0") + " / 12";
+
+      const nutrientsApi = api().nutrients;
+      if (origin !== "nutrients" && nutrientsApi && typeof nutrientsApi.selectWeek === "function") {
+        nutrientsApi.selectWeek(n);
+      }
+
+      const lightingApi = api().lighting;
+      if (origin !== "lighting" && lightingApi && typeof lightingApi.updateWeek === "function") {
+        lightingApi.updateWeek(n);
+      }
+
+      updateWeekNote(n);
+    } finally {
+      syncingWeek = false;
+    }
+  }
+
+  tabs.forEach(button => button.addEventListener("click", () => activate(button.dataset.openModule)));
+  week.addEventListener("input", () => setWeek(week.value, "shared"));
+
+  if (bbchStage) {
+    bbchStage.addEventListener("change", () => updateWeekNote(Number(week.value)));
+  }
+
+  roots.nutrients.addEventListener("click", event => {
+    const cell = event.target.closest("#matrixTable th.week-col, #matrixTable td.cell-val");
+    if (cell && cell.cellIndex >= 1 && cell.cellIndex <= 12) {
+      setWeek(cell.cellIndex, "nutrients");
+    }
+  });
+
+  const lightSlider = roots.lighting.querySelector("#week-slider");
+  if (lightSlider) lightSlider.addEventListener("input", () => setWeek(lightSlider.value, "lighting"));
+
+  function setScale(value) {
+    scale = Math.min(1.3, Math.max(.7, Math.round(value * 100) / 100));
+    Object.values(roots).forEach(root => root.style.zoom = String(scale));
+    zoomValue.value = Math.round(scale * 100) + "%";
+    requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+  }
+
+  zoomOut.addEventListener("click", () => setScale(scale - .05));
+  zoomIn.addEventListener("click", () => setScale(scale + .05));
+  zoomReset.addEventListener("click", () => setScale(1));
+  document.getElementById("scroll-top").addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  document.addEventListener("keydown", event => {
+    if ((event.ctrlKey || event.metaKey) && event.key === "ArrowLeft") {
+      event.preventDefault();
+      const index = tabs.findIndex(button => button.dataset.openModule === active);
+      activate(tabs[Math.max(0, index - 1)].dataset.openModule);
+    } else if ((event.ctrlKey || event.metaKey) && event.key === "ArrowRight") {
+      event.preventDefault();
+      const index = tabs.findIndex(button => button.dataset.openModule === active);
+      activate(tabs[Math.min(tabs.length - 1, index + 1)].dataset.openModule);
+    }
+  });
+
+  function notifyOuterHostHeight() {
+    try {
+      if (window.parent === window) return;
+      const shell = document.querySelector(".unified-shell");
+      if (!shell) return;
+      const box = shell.getBoundingClientRect();
+      const height = Math.ceil(Math.max(box.height, shell.scrollHeight, document.documentElement.scrollHeight));
+      if (Number.isFinite(height) && height > 0) {
+        window.parent.postMessage({ type: "widget-resize", height }, "*");
+      }
+    } catch (error) {
+      console.warn("[CEA] Parent resize notification failed:", error);
+    }
+  }
+
+  const shell = document.querySelector(".unified-shell");
+  if (typeof ResizeObserver === "function" && shell) {
+    const outerResizeObserver = new ResizeObserver(() => requestAnimationFrame(notifyOuterHostHeight));
+    outerResizeObserver.observe(shell);
+    const content = document.querySelector(".unified-content");
+    if (content) outerResizeObserver.observe(content);
+  }
+
+  window.addEventListener("load", () => setTimeout(notifyOuterHostHeight, 120));
+  window.addEventListener("resize", () => requestAnimationFrame(notifyOuterHostHeight));
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => requestAnimationFrame(notifyOuterHostHeight));
+  }
+
+  setWeek(7, "init");
+  activate("nutrients");
+  setScale(1);
 })();
 </script></body></html>
