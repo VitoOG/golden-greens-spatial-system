@@ -623,7 +623,7 @@ button,input{font:inherit}.unified-shell{width:100%;max-width:1680px;margin:0 au
       font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-    }.stage-veg{ background: var(--surface-container); color: var(--on-surface); }.stage-bloom{ background: var(--accent-container); color: var(--on-surface); }.stage-pk{ background: var(--primary-container); color: var(--on-surface); }.stage-flush{ background: var(--surface-dim); color: var(--on-surface-variant); }.matrix-table th.week-col{
+    }.period-a{ background: var(--surface-container); color: var(--on-surface); }.period-b{ background: var(--accent-container); color: var(--on-surface); }.period-c{ background: var(--primary-container); color: var(--on-surface); }.period-d{ background: var(--surface-dim); color: var(--on-surface-variant); }.matrix-table th.week-col{
       cursor: pointer;
       user-select: none;
       transition: background 0.15s ease;
@@ -2336,10 +2336,10 @@ body{min-height:100vh}
         <thead>
           <tr>
             <th class="sticky-corner">Период программы</th>
-            <th colspan="4" class="stage-header stage-veg"><span class="period-code">A · 1–4 нед.</span><small class="period-subtitle">Ранний профиль</small></th>
-            <th colspan="4" class="stage-header stage-bloom"><span class="period-code">B · 5–8 нед.</span><small class="period-subtitle">Основной профиль</small></th>
-            <th colspan="2" class="stage-header stage-pk"><span class="period-code">C · 9–10 нед.</span><small class="period-subtitle">Профиль P/K</small></th>
-            <th colspan="2" class="stage-header stage-flush"><span class="period-code">D · 11–12 нед.</span><small class="period-subtitle">Завершающий профиль</small></th>
+            <th colspan="4" class="stage-header period-a"><span class="period-code">A · 1–4 нед.</span><small class="period-subtitle">Ранний профиль</small></th>
+            <th colspan="4" class="stage-header period-b"><span class="period-code">B · 5–8 нед.</span><small class="period-subtitle">Основной профиль</small></th>
+            <th colspan="2" class="stage-header period-c"><span class="period-code">C · 9–10 нед.</span><small class="period-subtitle">Профиль P/K</small></th>
+            <th colspan="2" class="stage-header period-d"><span class="period-code">D · 11–12 нед.</span><small class="period-subtitle">Завершающий профиль</small></th>
           </tr>
           <tr id="weekHeaderRow">
             <th class="sticky-corner">Неделя</th>
@@ -3744,25 +3744,25 @@ const window=scopedWindow;
       const w = i + 1;
       if (w <= 4) {
         return {
-          week: w, stage: 'Период A', stageKey: 'veg',
+          week: w, programPeriod: 'Период A', programKey: 'veg',
           ca_no3: 0.58, k_no3: 0.10, nh4_no3: 0.10, kh2_po4: 0.38, mg_so4: 0.60, micronutrient_complex_ml: 0.40,
           ec: 1.65, ph: 6.0, temp_c: 24, rh_pct: 68, vpd_kpa: 0.95
         };
       } else if (w <= 8) {
         return {
-          week: w, stage: 'Период B', stageKey: 'bloom',
+          week: w, programPeriod: 'Период B', programKey: 'bloom',
           ca_no3: 0.35, k_no3: 0.10, nh4_no3: 0.10, kh2_po4: 0.65, mg_so4: 0.55, micronutrient_complex_ml: 0.40,
           ec: 1.80, ph: 6.0, temp_c: 23, rh_pct: 58, vpd_kpa: 1.15
         };
       } else if (w <= 10) {
         return {
-          week: w, stage: 'Период C', stageKey: 'pk',
+          week: w, programPeriod: 'Период C', programKey: 'pk',
           ca_no3: 0.35, k_no3: 0.10, nh4_no3: 0.10, kh2_po4: 1.00, mg_so4: 0.55, micronutrient_complex_ml: 0.40,
           ec: 2.15, ph: 5.8, temp_c: 22, rh_pct: 51, vpd_kpa: 1.30
         };
       } else {
         return {
-          week: w, stage: 'Период D', stageKey: 'flush',
+          week: w, programPeriod: 'Период D', programKey: 'flush',
           ca_no3: 0.0, k_no3: 0.0, nh4_no3: 0.0, kh2_po4: 0.0, mg_so4: 0.0, micronutrient_complex_ml: 0.0,
           ec: 0.20, ph: 6.2, temp_c: 21, rh_pct: 48, vpd_kpa: 1.25
         };
@@ -3855,7 +3855,7 @@ const window=scopedWindow;
       if (!data) return;
 
       const badge = document.getElementById('selectedWeekBadge');
-      if (badge) badge.textContent = `Неделя ${data.week} — ${data.stage}`;
+      if (badge) badge.textContent = `Неделя ${data.week} — ${data.programPeriod}`;
 
       // Render key metrics grid
       const grid = document.getElementById('metricsGrid');
@@ -3896,7 +3896,7 @@ const window=scopedWindow;
 
       // Calculate 10 Liters batch recipe steps
       const stepper = document.getElementById('recipeStepper');
-      if (data.stageKey === 'flush') {
+      if (data.programKey === 'flush') {
         if (stepper) stepper.innerHTML = `
           <div class="step-row">
             <span class="step-num">1</span>
