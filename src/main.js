@@ -252,7 +252,14 @@ function initEvents() {
     state.pointer={...state.pointer,x:e.clientX,y:e.clientY};draw();
   });
   const endDrag=e=>{
-    if(state.dragging&&!state.moved&&state.pointer){const object=pickObject(e.clientX,e.clientY);state.selectedId=object?.id||null;updateSelectedBar(object);renderObjectInspector(object);draw();}
+    if(state.dragging&&!state.moved&&state.pointer&&state.pointer.button===0){
+      const object=pickObject(e.clientX,e.clientY);
+      state.selectedId=object?.id||null;
+      updateSelectedBar(object);
+      renderObjectInspector(object);
+      window.dispatchEvent(new CustomEvent('spatial:object-selected',{detail:{id:object?.id||null}}));
+      draw();
+    }
     state.dragging=false;state.pointer=null;
   };
   canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',()=>{state.dragging=false;state.pointer=null;});
