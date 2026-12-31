@@ -245,12 +245,14 @@ widgetsButton.dispatch('click');
 documentHandlers.keydown[0]({ key: 'Escape' });
 assert.equal(widgetsOverlay.hidden, true, 'Escape should dismiss widget dialog');
 
-triggers[3].dispatch('click');
+triggers[1].dispatch('click');
 documentHandlers.keydown[0]({ key: 'Escape' });
 assert.equal(inspectorPanel.inert, true, 'Escape should dismiss the active drawer');
 
 assert.ok(main.includes("state.pointer.button===0"), 'only primary click should select a scene object');
 assert.ok(main.includes("spatial:object-selected"), 'scene selection event must reach the inspector');
 assert.ok(shell.includes("activePanel === 'catalog'"), 'only catalogue selection should enable the scrim');
+assert.ok(!root.includes('id="settingsToggleButton"') && !root.includes('id="dashboardToggleButton"'), 'duplicate top-level inspector navigation must be removed');
+assert.ok(!spanish.includes('id="settingsToggleButton"') && !spanish.includes('id="dashboardToggleButton"'), 'Spanish duplicate top-level inspector navigation must be removed');
 
 console.log('Spatial cockpit: non-modal inspector, canvas object selection, drawer state, catalogue backdrop and widgets passed.');
