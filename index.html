@@ -20,8 +20,7 @@
       </div>
       <nav class="top-actions cockpit-actions" aria-label="Основные действия">
 <button id="catalogToggleButton" class="quiet-button" type="button" data-ui-open-panel="catalog" aria-controls="catalogPanel" aria-expanded="false">Системы</button>
-<button id="settingsToggleButton" class="quiet-button" type="button" data-ui-open-panel="inspector" data-ui-tab="settings" aria-controls="inspectorPanel" aria-expanded="false">Параметры</button>
-<button id="dashboardToggleButton" class="quiet-button" type="button" data-ui-open-panel="inspector" data-ui-tab="dashboard" aria-controls="inspectorPanel" aria-expanded="false">Показатели</button>
+<button id="inspectorToggleButton" class="quiet-button" type="button" data-ui-open-panel="inspector" data-ui-toggle="true" aria-controls="inspectorPanel" aria-expanded="false">Инспектор</button>
 <button id="widgetsToggleButton" class="quiet-button" type="button" aria-controls="widgetsOverlay" aria-haspopup="dialog" aria-expanded="false">Модули</button>
 <details class="project-menu"><summary class="quiet-button">Проект</summary><div class="project-menu-content">
 <button id="campusButton" type="button">Кампус</button><button id="homeViewButton" type="button">Общий вид</button>
@@ -104,10 +103,11 @@
       </section>
 
       <aside id="inspectorPanel" class="inspector-panel panel ui-drawer ui-drawer-right" data-ui-panel="inspector" aria-hidden="true" inert>
+        <div class="drawer-grip" aria-hidden="true"></div>
         <div class="panel-heading inspector-heading">
           <div>
             <div class="eyebrow">ENGINEERING INSPECTOR</div>
-            <h2>Параметры</h2>
+            <h2>Инспектор</h2>
           </div>
           <span class="live-mark"><i></i> LOCAL</span><button type="button" class="icon-button panel-close" data-ui-close-panel aria-label="Закрыть панель">×</button>
         </div>
