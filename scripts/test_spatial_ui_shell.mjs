@@ -226,14 +226,17 @@ assert.equal(triggers[2].focused, true, 'Escape should restore focus to the invo
 
 triggers[0].dispatch('click');
 assert.equal(catalogPanel.inert, false, 'catalog trigger should open catalog');
-assert.equal(scrim.classList.contains('is-visible'), true, 'catalogue should retain its modal backdrop');
-scrim.dispatch('click');
-assert.equal(catalogPanel.inert, true, 'catalogue backdrop should close catalogue');
-assert.equal(triggers[0].focused, true, 'closing catalogue restores focus to its launcher');
+assert.equal(scrim.classList.contains('is-visible'), false, 'catalogue must not block scene interaction');
 
-triggers[0].dispatch('click');
+// Selecting a model updates the scene but leaves the catalogue available for another selection.
 productList.dispatch('click', { target: { closest: selector => selector === '.product-card' ? {} : null } });
-assert.equal(catalogPanel.inert, true, 'selecting a product should close catalog');
+assert.equal(catalogPanel.inert, false, 'selecting a product must keep catalogue drawer open');
+assert.equal(scrim.classList.contains('is-visible'), false, 'scene remains interactive with catalogue open');
+
+// The launcher is the explicit close action; model selection is not.
+triggers[0].dispatch('click');
+assert.equal(catalogPanel.inert, true, 'catalogue launcher should close the drawer');
+assert.equal(triggers[0].getAttribute('aria-expanded'), 'false', 'catalogue launcher should report collapsed state');
 
 widgetsButton.dispatch('click');
 assert.equal(widgetsOverlay.hidden, false, 'widgets launcher should open dialog');
@@ -251,7 +254,10 @@ assert.equal(inspectorPanel.inert, true, 'Escape should dismiss the active drawe
 
 assert.ok(main.includes("state.pointer.button===0"), 'only primary click should select a scene object');
 assert.ok(main.includes("spatial:object-selected"), 'scene selection event must reach the inspector');
-assert.ok(shell.includes("activePanel === 'catalog'"), 'only catalogue selection should enable the scrim');
+assert.ok(shell.includes("const showScrim = false"), 'catalogue and inspector must both remain non-modal');
+assert.ok(!shell.includes("product-card')) closePanel"), 'selecting a model must not auto-close the catalogue');
+assert.ok(main.includes("button.addEventListener('click',()=>selectProduct(product.id))"), 'model cards must update the selected scene model');
+assert.ok(main.includes("product.id===state.product.id?' selected':''"), 'the selected model must remain visibly marked in the catalogue');
 assert.ok(!root.includes('id="settingsToggleButton"') && !root.includes('id="dashboardToggleButton"'), 'duplicate top-level inspector navigation must be removed');
 assert.ok(!spanish.includes('id="settingsToggleButton"') && !spanish.includes('id="dashboardToggleButton"'), 'Spanish duplicate top-level inspector navigation must be removed');
 
