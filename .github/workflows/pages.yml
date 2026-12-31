@@ -29,6 +29,12 @@ jobs:
         run: node scripts/test_calculation_kernel.mjs
       - name: Test Spanish localization
         run: node scripts/test_spanish_localization.mjs
+      - name: Test Spatial Cockpit UI shell
+        run: node scripts/test_spatial_ui_shell.mjs
+      - name: Check browser module syntax
+        run: |
+          node --input-type=module --check < src/main.js
+          node --input-type=module --check < src/ui-shell.js
 
       - name: Verify Pages entry point
         shell: bash

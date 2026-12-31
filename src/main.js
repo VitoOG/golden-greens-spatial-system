@@ -2,6 +2,7 @@ import { LANG, t } from './i18n.js';
 const { PRODUCTS, GROUPS, createInitialState } = LANG === 'es' ? await import('./catalog.es.js') : await import('./catalog.js');
 import { buildScene, getCalculationMetrics, createProductReport, exportSceneOBJ } from './scene.js';
 import { createRenderer, projectPoint } from './gl.js';
+import './ui-shell.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('sceneCanvas');
@@ -104,6 +105,7 @@ function updateMetrics() {
   if(p.type==='chambers'&&v.length/Math.max(1,p.chamberCols||1)<2.5)warnings.push(t('Проверь полезную длину секции и сервисные проходы камер.'));
   const base=t('LED — идеализированная оценка PPFD/PPE; воздух — валовый объём × ACH. Не рассчитаны HVAC, осушение, влаговыделение, гидравлика, кабели, защита и конструкции.');
   $('calcStatus').textContent=(warnings.length?(LANG === 'es' ? 'Verificar: ' : 'Проверить: ')+warnings.join(' '):(t('Предварительная оценка.')+' ')+base);
+  window.dispatchEvent(new CustomEvent('spatial:metrics-updated'));
 }
 
 function updateSelectedBar(object) {
