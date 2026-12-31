@@ -64,6 +64,7 @@ for (const obsolete of ['Вегетация (1–4 нед)', 'Цветение (
 }
 assert.ok(widget.includes('Комплекс микроэлементов'), 'micronutrient complex label missing');
 assert.ok(widget.includes('micronutrient_complex_ml'), 'neutral micronutrient data key missing');
+assert.ok(widget.includes('значение не является универсальной нормой'), 'micronutrient dose caveat missing');
 assert.ok(widget.includes('function updateWeekNote(n)'), 'separate BBCH status display missing');
 assert.ok(widget.includes('Фактический BBCH не указан.'), 'BBCH must not be inferred from calendar week');
 const nutritionStart = widget.indexOf('<script data-module-script="module-nutrients">');
