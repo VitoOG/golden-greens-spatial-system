@@ -3,8 +3,7 @@
 <body><div class="app-shell"><header class="topbar"><div class="brand-lockup"><div class="brand-mark">GG</div><div><div class="brand-name">GOLDEN GREENS</div><div class="brand-subtitle">SPATIAL PRODUCT SYSTEM <span class="build-tag">MVP 0.1</span></div></div></div>
 <nav class="top-actions cockpit-actions" aria-label="Acciones principales">
 <button id="catalogToggleButton" class="quiet-button" type="button" data-ui-open-panel="catalog" aria-controls="catalogPanel" aria-expanded="false">Sistemas</button>
-<button id="settingsToggleButton" class="quiet-button" type="button" data-ui-open-panel="inspector" data-ui-tab="settings" aria-controls="inspectorPanel" aria-expanded="false">Parámetros</button>
-<button id="dashboardToggleButton" class="quiet-button" type="button" data-ui-open-panel="inspector" data-ui-tab="dashboard" aria-controls="inspectorPanel" aria-expanded="false">Indicadores</button>
+<button id="inspectorToggleButton" class="quiet-button" type="button" data-ui-open-panel="inspector" data-ui-toggle="true" aria-controls="inspectorPanel" aria-expanded="false">Inspector</button>
 <button id="widgetsToggleButton" class="quiet-button" type="button" aria-controls="widgetsOverlay" aria-haspopup="dialog" aria-expanded="false">Módulos</button>
 <details class="project-menu"><summary class="quiet-button">Proyecto</summary><div class="project-menu-content">
 <button id="campusButton" type="button">Campus</button><button id="homeViewButton" type="button">Vista general</button>
@@ -21,7 +20,7 @@
 <div class="hud-metric"><span>Cultivo</span><strong id="hudGrowMetric">—</strong><small>m²</small></div>
 <div class="hud-metric"><span>LED</span><strong id="hudLedMetric">—</strong><small>kW</small></div>
 <div class="hud-metric"><span>Aire</span><strong id="hudAirMetric">—</strong><small>m³/h</small></div></div><div class="component-strip"><div class="strip-label">CAPAS DE LA ESCENA</div><div id="layerControls" class="layer-controls"></div></div><div class="selected-object-bar"><div class="selected-object-icon">⌖</div><div class="selected-object-copy"><span class="eyebrow">OBJETO SELECCIONADO</span><strong id="selectedObjectName">Sistema de producción</strong></div><span id="selectedObjectId" class="object-id">GG-SPACE-001</span><button id="objectDetailsButton" class="object-details-button" type="button" data-ui-open-panel="inspector" data-ui-tab="object">Detalles</button></div></section>
-<aside id="inspectorPanel" class="inspector-panel panel ui-drawer ui-drawer-right" data-ui-panel="inspector" aria-hidden="true" inert><div class="panel-heading inspector-heading"><div><div class="eyebrow">INSPECTOR DE INGENIERÍA</div><h2>Parámetros</h2></div><span class="live-mark"><i></i> LOCAL</span><button type="button" class="icon-button panel-close" data-ui-close-panel aria-label="Cerrar panel">×</button></div>
+<aside id="inspectorPanel" class="inspector-panel panel ui-drawer ui-drawer-right" data-ui-panel="inspector" aria-hidden="true" inert><div class="drawer-grip" aria-hidden="true"></div><div class="panel-heading inspector-heading"><div><div class="eyebrow">INSPECTOR DE INGENIERÍA</div><h2>Inspector</h2></div><span class="live-mark"><i></i> LOCAL</span><button type="button" class="icon-button panel-close" data-ui-close-panel aria-label="Cerrar panel">×</button></div>
 <nav class="inspector-tabs" aria-label="Vistas del inspector">
 <button type="button" class="inspector-tab active" data-inspector-tab="settings" aria-selected="true">Parámetros</button>
 <button type="button" class="inspector-tab" data-inspector-tab="dashboard" aria-selected="false">Indicadores</button>

@@ -134,3 +134,30 @@ body.has-open-widgets{overflow:hidden}
   .widgets-header p{font-size:10px}
   .widgets-close{padding:8px 10px;font-size:11px}
 }
+
+
+/* Inspector is a non-modal tool drawer. The scene remains interactive outside its bounds. */
+.panel-scrim{z-index:10}
+.ui-drawer{z-index:20}
+.drawer-grip{display:none}
+.inspector-panel{overscroll-behavior:contain}
+.inspector-tabs{position:sticky;top:0;z-index:2;background:#111b13}
+.panel-close:focus-visible,.inspector-tab:focus-visible,.quiet-button:focus-visible{outline:2px solid var(--green2);outline-offset:2px}
+@media(max-width:760px){
+  .inspector-panel{
+    max-height:min(58dvh,560px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  .inspector-panel .drawer-grip{
+    display:block;
+    flex:0 0 auto;
+    width:42px;
+    height:4px;
+    margin:9px auto 2px;
+    border-radius:99px;
+    background:#708574;
+    opacity:.8;
+  }
+  .inspector-panel .panel-heading{padding-top:8px}
+}
